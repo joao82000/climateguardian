@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClimateGuardian - Monitoramento Climático Avançado</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header com Logo -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="logo-container">
+                    <img src="/static/logo.svg" alt="ClimateGuardian Logo" class="logo">
+                    <div class="logo-text">
+                        <h1>ClimateGuardian</h1>
+                        <span class="tagline">Proteção Climática Inteligente</span>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-primary" id="refreshBtn">
+                        <i class="fas fa-sync-alt"></i> Atualizar
+                    </button>
+                    <button class="btn btn-secondary" id="exportBtn">
+                        <i class="fas fa-download"></i> Exportar PDF
+                    </button>
+                    <div class="units-toggle">
+                        <span>Unidades:</span>
+                        <button class="unit-btn active" data-unit="metric">°C / km/h</button>
+                        <button class="unit-btn" data-unit="imperial">°F / mph</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Barra de Status -->
+        <div class="status-bar">
+            <div class="status-item">
+                <i class="fas fa-clock"></i>
+                <span id="lastUpdate">Última atualização: --</span>
+            </div>
+            <div class="status-item">
+                <i class="fas fa-signal"></i>
+                <span id="connectionStatus">Conectado</span>
+            </div>
+            <div class="status-item">
+                <i class="fas fa-shield-alt"></i>
+                <span id="dataSource">NASA + OpenWeatherMap</span>
+            </div>
+        </div>
+
+        <main class="main-content">
+            <!-- Seção de Busca -->
+            <section class="search-section">
+                <div class="search-container">
+                    <div class="search-input-group">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" id="citySearch" placeholder="Digite o nome da cidade..." class="search-input">
+                        <button id="searchBtn" class="search-btn">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                    <div class="location-info" id="locationInfo">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>Localização atual</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Dashboard Principal -->
+            <section class="weather-dashboard" id="weatherDashboard" style="display: none;">
+                <!-- Cards Principais -->
+                <div class="dashboard-grid">
+                    <!-- Card do Tempo Atual -->
+                    <div class="card main-weather-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-cloud-sun"></i> Condições Atuais</h3>
+                            <span class="card-subtitle" id="currentLocation">--</span>
+                        </div>
+                        <div class="card-content">
+                            <div class="current-weather-main">
+                                <div class="temperature-display">
+                                    <span class="temperature" id="currentTemp">--</span>
+                                    <span class="temperature-unit">°C</span>
+                                </div>
+                                <div class="weather-icon">
+                                    <i class="fas fa-sun" id="weatherIcon"></i>
+                                </div>
+                            </div>
+                            <div class="weather-details">
+                                <div class="detail-item">
+                                    <i class="fas fa-thermometer-half"></i>
+                                    <span>Sensação: <strong id="feelsLike">--</strong></span>
+                                </div>
+                                <div class="detail-item">
+                                    <i class="fas fa-tint"></i>
+                                    <span>Umidade: <strong id="humidity">--</strong>%</span>
+                                </div>
+                                <div class="detail-item">
+                                    <i class="fas fa-wind"></i>
+                                    <span>Vento: <strong id="windSpeed">--</strong></span>
+                                </div>
+                                <div class="detail-item">
+                                    <i class="fas fa-eye"></i>
+                                    <span>Visibilidade: <strong id="visibility">--</strong></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card de Alertas -->
+                    <div class="card alerts-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-exclamation-triangle"></i> Alertas Climáticos</h3>
+                            <span class="risk-level" id="riskLevel">--</span>
+                        </div>
+                        <div class="card-content">
+                            <div class="alerts-list" id="alertsList">
+                                <div class="no-alerts">Nenhum alerta ativo</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card de Qualidade do Ar -->
+                    <div class="card air-quality-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-leaf"></i> Qualidade do Ar</h3>
+                        </div>
+                        <div class="card-content">
+                            <div class="air-quality-index" id="airQualityIndex">
+                                <div class="aqi-number">--</div>
+                                <div class="aqi-label">--</div>
+                            </div>
+                            <div class="air-pollutants">
+                                <div class="pollutant">
+                                    <span>PM2.5</span>
+                                    <strong id="pm25">--</strong>
+                                </div>
+                                <div class="pollutant">
+                                    <span>PM10</span>
+                                    <strong id="pm10">--</strong>
+                                </div>
+                                <div class="pollutant">
+                                    <span>O₃</span>
+                                    <strong id="ozone">--</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card de Dados NASA -->
+                    <div class="card nasa-data-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-satellite"></i> Dados NASA</h3>
+                        </div>
+                        <div class="card-content">
+                            <div class="nasa-metrics">
+                                <div class="metric">
+                                    <i class="fas fa-cloud-rain"></i>
+                                    <span>Precipitação</span>
+                                    <strong id="nasaPrecipitation">--</strong>
+                                </div>
+                                <div class="metric">
+                                    <i class="fas fa-thermometer-half"></i>
+                                    <span>Temperatura Superfície</span>
+                                    <strong id="nasaTemperature">--</strong>
+                                </div>
+                                <div class="metric">
+                                    <i class="fas fa-seedling"></i>
+                                    <span>Índice Vegetação</span>
+                                    <strong id="nasaVegetation">--</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seção de Gráficos -->
+                <div class="charts-section">
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3><i class="fas fa-chart-line"></i> Histórico de Temperatura</h3>
+                            <div class="chart-controls">
+                                <button class="chart-period active" data-period="24h">24h</button>
+                                <button class="chart-period" data-period="7d">7 dias</button>
+                                <button class="chart-period" data-period="30d">30 dias</button>
+                            </div>
+                        </div>
+                        <canvas id="temperatureChart" class="chart-canvas"></canvas>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3><i class="fas fa-chart-bar"></i> Precipitação</h3>
+                        </div>
+                        <canvas id="precipitationChart" class="chart-canvas"></canvas>
+                    </div>
+                </div>
+
+                <!-- Seção de Previsão -->
+                <div class="forecast-section">
+                    <div class="forecast-header">
+                        <h3><i class="fas fa-calendar-alt"></i> Previsão 5 Dias</h3>
+                    </div>
+                    <div class="forecast-container" id="forecastContainer">
+                        <!-- Previsões serão inseridas aqui -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Seção do Mapa (Reduzida) -->
+            <section class="map-section">
+                <div class="map-header">
+                    <h3><i class="fas fa-map"></i> Visualização Geográfica</h3>
+                    <div class="map-controls">
+                        <button class="map-btn active" id="standardMap">
+                            <i class="fas fa-map"></i> Padrão
+                        </button>
+                        <button class="map-btn" id="satelliteMap">
+                            <i class="fas fa-satellite"></i> Satélite
+                        </button>
+                        <button class="map-btn" id="terrainMap">
+                            <i class="fas fa-mountain"></i> Terreno
+                        </button>
+                    </div>
+                </div>
+                <div class="map-container">
+                    <div id="map" class="map"></div>
+                    <div class="map-overlay">
+                        <div class="map-info">
+                            <span id="mapCoordinates">--</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Seção de Estatísticas Avançadas -->
+            <section class="advanced-stats">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-chart-pie"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h4>Índice de Risco</h4>
+                            <div class="stat-value" id="riskIndex">--</div>
+                            <div class="stat-description">Análise baseada em múltiplos fatores</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-tachometer-alt"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h4>Pressão Atmosférica</h4>
+                            <div class="stat-value" id="pressure">--</div>
+                            <div class="stat-description">hPa</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-sun"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h4>Índice UV</h4>
+                            <div class="stat-value" id="uvIndex">--</div>
+                            <div class="stat-description">Proteção solar recomendada</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-cloud"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h4>Cobertura de Nuvens</h4>
+                            <div class="stat-value" id="cloudCover">--</div>
+                            <div class="stat-description">%</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Overlay de Carregamento -->
+        <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+            <div class="loading-content">
+                <div class="loading-spinner"></div>
+                <p>Carregando dados climáticos...</p>
+            </div>
+        </div>
+
+        <!-- Modal de Erro -->
+        <div id="errorModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-exclamation-circle"></i> Erro</h3>
+                    <button class="modal-close" id="closeErrorModal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p id="errorMessage">Ocorreu um erro inesperado.</p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-primary" id="retryBtn">Tentar Novamente</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>ClimateGuardian</h4>
+                    <p>Sistema de monitoramento climático avançado</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Fontes de Dados</h4>
+                    <p>NASA GPM • NASA MODIS • OpenWeatherMap</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Atualização</h4>
+                    <p>Dados atualizados a cada 5 minutos</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="/static/app.js"></script>
+</body>
+</html>

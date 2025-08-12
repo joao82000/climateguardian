@@ -1,0 +1,2 @@
+# Este arquivo garante que o diretório static seja incluído no deploy
+# O ClimateGuardian usa este diretório para arquivos estáticos

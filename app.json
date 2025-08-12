@@ -1,0 +1,87 @@
+{
+  "name": "ClimateGuardian",
+  "description": "Sistema de monitoramento climático avançado em tempo real",
+  "version": "1.0.0",
+  "author": "NASA Space Apps Challenge Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/nasa-space-apps-challenge"
+  },
+  "keywords": [
+    "climate",
+    "weather",
+    "nasa",
+    "monitoring",
+    "fastapi",
+    "python",
+    "javascript"
+  ],
+  "engines": {
+    "python": ">=3.8",
+    "node": ">=14.0.0"
+  },
+  "scripts": {
+    "start": "python -m backend.main",
+    "dev": "uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000",
+    "test": "pytest tests/",
+    "build": "pip install -r requirements.txt"
+  },
+  "dependencies": {
+    "python": [
+      "fastapi>=0.104.1",
+      "uvicorn[standard]>=0.24.0",
+      "httpx>=0.25.2",
+      "python-multipart>=0.0.6",
+      "jinja2>=3.1.2",
+      "weasyprint>=60.2",
+      "python-dotenv>=1.0.0",
+      "pydantic>=2.5.0"
+    ]
+  },
+  "devDependencies": {
+    "python": [
+      "pytest>=7.4.3",
+      "pytest-asyncio>=0.21.1",
+      "respx>=0.20.1",
+      "aiofiles>=23.2.1"
+    ]
+  },
+  "features": [
+    "🌤️ Monitoramento climático em tempo real",
+    "🛰️ Dados da NASA (GPM + MODIS)",
+    "🗺️ Visualização geográfica interativa",
+    "📊 Gráficos dinâmicos",
+    "🚨 Sistema de alertas climáticos",
+    "📱 Interface responsiva",
+    "🌍 Modo offline com dados simulados",
+    "📄 Geração de relatórios PDF"
+  ],
+  "apis": {
+    "nasa": {
+      "url": "https://api.nasa.gov/",
+      "description": "Dados de satélite e clima espacial",
+      "rate_limit": "1000 requests/day (free)"
+    },
+    "openweathermap": {
+      "url": "https://openweathermap.org/api",
+      "description": "Dados meteorológicos em tempo real",
+      "rate_limit": "60 requests/minute (free)"
+    }
+  },
+  "deployment": {
+    "render": {
+      "build_command": "pip install -r requirements.txt",
+      "start_command": "uvicorn backend.main:app --host 0.0.0.0 --port $PORT",
+      "environment": "python"
+    }
+  },
+  "urls": {
+    "local": {
+      "app": "http://localhost:8000",
+      "frontend": "http://localhost:8000/frontend",
+      "api_docs": "http://localhost:8000/docs",
+      "health": "http://localhost:8000/health"
+    }
+  }
+}
